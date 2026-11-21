@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+
+{% block hero_kicker %}LAB ACTIVITY NO. 04 &bull; FEATURE EXTRACTION{% endblock %}
+{% block hero_title %}SURF, SIFT &amp; ORB Feature Matching{% endblock %}
+{% block hero_subtitle %}Detect scale-invariant blob and corner keypoints with orientation vectors, compute descriptors, and match correspondences via Brute-Force KNN.{% endblock %}
+
+{% block content %}
+
+<!-- ── Upload & Parameters Card ── -->
+<div class="glass-card animate-in">
+    <div class="glass-card-header">
+        <div class="header-icon">
+            <svg viewBox="0 0 24 24"><path d="M19 7v2.99s-1.99.01-2 0V7h-3s.01-1.99 0-2h3V2h2v3h3v2h-3zm-3 4V8h-3V5H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-8h-3zM5 19l3-4 2 3 3-4 4 5H5z"/></svg>
+        </div>
+        Upload &amp; Configure Feature Detector
+    </div>
+    <form method="POST" enctype="multipart/form-data">
+        <div class="form-grid-2x2">
+            <!-- Left 1: Primary Image (Required) -->
+            <div class="form-group">
+                <label class="form-label-pink">
+                    <span>Primary Image</span>
+                    <span class="form-label-sub">Required</span>
+                </label>
+                <div class="photo-upload-zone" id="zone-lab4-p">
+                    <input type="file" name="image" id="file-lab4-p" class="photo-file-input" accept="image/*" required>
+                    <div class="photo-empty-state">
+                        <div class="photo-upload-icon">
+                            <svg viewBox="0 0 24 24"><path d="M19 7v2.99s-1.99.01-2 0V7h-3s.01-1.99 0-2h3V2h2v3h3v2h-3zm-3 4V8h-3V5H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-8h-3zM5 19l3-4 2 3 3-4 4 5H5z"/></svg>
+                        </div>
+                        <div class="photo-upload-text">
+                            <span class="photo-upload-title">Choose primary image</span>
+                            <span class="photo-upload-sub">Target for feature extraction</span>
+                        </div>
+                        <button type="button" class="btn-choose-pill" onclick="document.getElementById('file-lab4-p').click()">Browse</button>
+                    </div>
+                    <div class="photo-preview-state" style="display:none;">
+                        <img class="photo-preview-thumb" src="" alt="Thumbnail">
+                        <div class="photo-preview-info">
+                            <span class="photo-filename"></span>
+                            <span class="photo-filesize"></span>
+                        </div>
+                        <div class="photo-actions">
+                            <button type="button" class="btn-change-photo">Change</button>
+                            <button type="button" class="btn-clear-photo" title="Remove image">✕</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right 1: Secondary Image (Optional) -->
+            <div class="form-group">
+                <label class="form-label-pink">
+                    <span>Secondary Image</span>
+                    <span class="form-label-sub">Optional Pair</span>
+                </label>
+                <div class="photo-upload-zone" id="zone-lab4-s">
+                    <input type="file" name="image2" id="file-lab4-s" class="photo-file-input" accept="image/*">
+                    <div class="photo-empty-state">
+                        <div class="photo-upload-icon">
+                            <svg viewBox="0 0 24 24"><path d="M19 7v2.99s-1.99.01-2 0V7h-3s.01-1.99 0-2h3V2h2v3h3v2h-3zm-3 4V8h-3V5H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-8h-3zM5 19l3-4 2 3 3-4 4 5H5z"/></svg>
+                        </div>
+                        <div class="photo-upload-text">
+                            <span class="photo-upload-title">Choose second image</span>
+                            <span class="photo-upload-sub">Leave blank for auto-rotation</span>
+                        </div>
+                        <button type="button" class="btn-choose-pill" onclick="document.getElementById('file-lab4-s').click()">Browse</button>
+                    </div>
+                    <div class="photo-preview-state" style="display:none;">
+                        <img class="photo-preview-thumb" src="" alt="Thumbnail">
+                        <div class="photo-preview-info">
+                            <span class="photo-filename"></span>
+                            <span class="photo-filesize"></span>
+                        </div>
+                        <div class="photo-actions">
+                            <button type="button" class="btn-change-photo">Change</button>
+                            <button type="button" class="btn-clear-photo" title="Remove image">✕</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Left 2: Feature Detector -->
+            <div class="form-group">
+                <label class="form-label-pink">
+                    <span>Feature Detector</span>
+                    <span class="form-label-sub">Algorithm Selection</span>
+                </label>
+                <select name="detector_name" class="form-input-pink">
+                    <option value="ORB" selected>ORB (Fast &amp; Patent-Free)</option>
+                    <option value="SIFT">SIFT (Scale Invariant)</option>
+                    <option value="SURF">SURF (Speeded-Up Robust)</option>
+                </select>
+            </div>
+
+            <!-- Right 2: Max Features / Hessian -->
+            <div class="form-group">
+                <label class="form-label-pink">
+                    <span>Max Features / Hessian Threshold</span>
+                    <span class="form-label-sub">Default: 500</span>
+                </label>
+                <input type="number" name="n_features" class="form-input-pink" value="500" min="50" max="2000" step="50">
+            </div>
+        </div>
+
+        <div class="form-actions-bar">
+            <button type="submit" class="btn-pink">
+                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                Run Lab 4: Feature Detection
+            </button>
+        </div>
+    </form>
+    {% if error %}
+        <div class="alert-pink">{{ error }}</div>
+    {% endif %}
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    initPhotoUpload("zone-lab4-p", "file-lab4-p");
+    initPhotoUpload("zone-lab4-s", "file-lab4-s");
+});
+</script>
+
+{% if results %}
+
+<!-- ── Metrics Summary ── -->
+<div class="glass-card animate-in">
+    <div class="glass-card-header">
+        <div class="header-icon">
+            <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zM7 10h2v7H7zm4-3h2v10h-2zm4 6h2v4h-2z"/></svg>
+        </div>
+        Keypoint Extraction &amp; Matching Evaluation
+    </div>
+    <table class="data-table">
+        <tr>
+            <th>Active Detector</th>
+            <td><strong>{{ results.detector_used }}</strong></td>
+        </tr>
+        <tr>
+            <th>Keypoints in Image 1</th>
+            <td>{{ results.kp_count_img1 }}</td>
+        </tr>
+        <tr>
+            <th>Keypoints in Image 2</th>
+            <td>{{ results.kp_count_img2 }}</td>
+        </tr>
+        <tr>
+            <th>ORB Baseline Performance</th>
+            <td>{{ results.orb_count }}</td>
+        </tr>
+        <tr>
+            <th>SIFT Comparative Speed</th>
+            <td>{{ results.sift_count }}</td>
+        </tr>
+        <tr>
+            <th>Total Knn Matches</th>
+            <td>{{ results.raw_matches }} matches found</td>
+        </tr>
+        <tr>
+            <th>Robust Filtered Matches</th>
+            <td>{{ results.good_matches }}</td>
+        </tr>
+    </table>
+</div>
+
+<!-- ── Feature Matching Display ── -->
+<div class="glass-card animate-in">
+    <div class="glass-card-header">
+        <div class="header-icon">
+            <svg viewBox="0 0 24 24"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg>
+        </div>
+        Descriptor Matching (BFMatcher with Lowe's Ratio Test)
+    </div>
+    <div style="text-align:center;">
+        <img src="{{ url_for('static', filename='outputs/' + results.images.matches) }}" style="max-width:100%; border-radius:14px; box-shadow:0 4px 18px rgba(244,80,110,0.12);" alt="Feature Matches">
+    </div>
+</div>
+
+<!-- ── Output Images Grid ── -->
+<div class="page-title" style="margin-top:0.5rem;">
+    <h2>Keypoint Visualizations</h2>
+    <p>Rich keypoints showing center location, scale size, and gradient orientation</p>
+</div>
+<hr class="section-divider">
+
+<div class="output-grid">
+    <div class="output-card animate-in">
+        <div class="output-card-label">
+            <span class="step-badge">1</span>
+            Primary Image 1
+        </div>
+        <img src="{{ url_for('static', filename='outputs/' + results.images.original) }}" alt="Original">
+    </div>
+    <div class="output-card animate-in">
+        <div class="output-card-label">
+            <span class="step-badge">2</span>
+            {{ results.detector_used }} Rich Keypoints
+        </div>
+        <img src="{{ url_for('static', filename='outputs/' + results.images.keypoints) }}" alt="Keypoints">
+    </div>
+    <div class="output-card animate-in">
+        <div class="output-card-label">
+            <span class="step-badge">3</span>
+            ORB Keypoint Comparison
+        </div>
+        <img src="{{ url_for('static', filename='outputs/' + results.images.orb_comparison) }}" alt="ORB Keypoints">
+    </div>
+    <div class="output-card animate-in">
+        <div class="output-card-label">
+            <span class="step-badge">4</span>
+            Target Pair Image
+        </div>
+        <img src="{{ url_for('static', filename='outputs/' + results.images.paired_image) }}" alt="Pair Image">
+    </div>
+</div>
+
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSST 106 — Computer Vision Laboratory Portfolio</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<!-- ── Top Navbar (Reference Style: Minimalist Pill Brand + Sleek Tabs) ── -->
+<nav class="navbar-glass">
+    <div class="nav-container">
+        <!-- Brand -->
+        <a class="brand-editorial" href="{{ url_for('index') }}">
+            <span class="brand-circle">CV</span>
+            <span class="brand-name">CSST 106 &bull; Computer Vision</span>
+        </a>
+
+        <!-- Modern Frosted Glass Dropdown Navigation -->
+        <div class="nav-dropdown-wrapper">
+            <div class="dropdown-menu-container" id="labDropdownContainer">
+                <button type="button" class="btn-dropdown-trigger" id="labDropdownBtn">
+                    <span class="dropdown-trigger-label">
+                        {% if active_lab == 'home' %}
+                            Select Laboratory Activity
+                        {% else %}
+                            {% for lab in labs %}
+                                {% if active_lab == lab.id %}
+                                    {{ lab.pill }}: {{ lab.title }}
+                                {% endif %}
+                            {% endfor %}
+                        {% endif %}
+                    </span>
+                    <svg class="dropdown-arrow-icon" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>
+                </button>
+
+                <div class="dropdown-glass-panel" id="labDropdownPanel">
+                    <a href="{{ url_for('index') }}" class="dropdown-item-link {% if active_lab == 'home' %}active{% endif %}">
+                        <div class="dropdown-item-badge">HOME</div>
+                        <div class="dropdown-item-content">
+                            <div class="dropdown-item-title">Portfolio Overview</div>
+                            <div class="dropdown-item-sub">All Laboratory Activities</div>
+                        </div>
+                    </a>
+                    <div class="dropdown-divider"></div>
+                    {% for lab in labs %}
+                    <a href="{{ url_for(lab.id) }}" class="dropdown-item-link {% if active_lab == lab.id %}active{% endif %}">
+                        <div class="dropdown-item-badge">LAB {{ lab.num }}</div>
+                        <div class="dropdown-item-content">
+                            <div class="dropdown-item-title">{{ lab.title }}</div>
+                            <div class="dropdown-item-sub">{{ lab.tag }} &bull; {{ lab.outputs }}</div>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- ── Editorial Hero Section (Reference Style: "Simple and Tasty Recipes") ── -->
+<header class="editorial-hero animate-in">
+    <span class="hero-kicker">{% block hero_kicker %}CSST 106 &bull; LABORATORY PORTFOLIO{% endblock %}</span>
+    <h1 class="hero-title-editorial">{% block hero_title %}Computer Vision &amp; Perception{% endblock %}</h1>
+    <p class="hero-subtitle-editorial">{% block hero_subtitle %}Interactive laboratory portfolio demonstrating core digital image representation, filtering, feature extraction, and deep learning architectures.{% endblock %}</p>
+</header>
+
+<!-- ── Lab Cards Showcase Row (Reference Style: Carousel Cards with Floating Circular Badges) ── -->
+<div class="lab-showcase-container animate-in">
+    <div class="lab-showcase-row">
+        {% for lab in labs %}
+        <a href="{{ url_for(lab.id) }}" class="lab-showcase-card {% if active_lab == lab.id %}active{% endif %}">
+            <div class="card-floating-badge">
+                <svg viewBox="0 0 24 24"><path d="{{ lab.svg }}"/></svg>
+            </div>
+            <div>
+                <div class="card-lab-num">LAB {{ lab.num }}</div>
+                <div class="card-lab-name">{{ lab.title }}</div>
+            </div>
+            <div class="card-lab-meta">
+                <span>{{ lab.tag }}</span>
+                <span>{{ lab.outputs }}</span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- ── Main Content Container ── -->
+<div class="page-container">
+    {% block content %}{% endblock %}
+</div>
+
+<!-- ── Shared Interactive Photo Upload & Dropdown Script ── -->
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const container = document.getElementById("labDropdownContainer");
+    const btn = document.getElementById("labDropdownBtn");
+    if (container && btn) {
+        btn.addEventListener("click", function(e) {
+            e.stopPropagation();
+            container.classList.toggle("open");
+        });
+        document.addEventListener("click", function(e) {
+            if (!container.contains(e.target)) {
+                container.classList.remove("open");
+            }
+        });
+    }
+});
+
+function initPhotoUpload(zoneId, inputId) {
+    const zone = document.getElementById(zoneId);
+    const input = document.getElementById(inputId);
+    if (!zone || !input) return;
+
+    const emptyState = zone.querySelector('.photo-empty-state');
+    const previewState = zone.querySelector('.photo-preview-state');
+    const thumb = zone.querySelector('.photo-preview-thumb');
+    const nameEl = zone.querySelector('.photo-filename');
+    const sizeEl = zone.querySelector('.photo-filesize');
+    const clearBtn = zone.querySelector('.btn-clear-photo');
+    const changeBtn = zone.querySelector('.btn-change-photo');
+
+    input.addEventListener('change', function() {
+        if (input.files && input.files[0]) {
+            const file = input.files[0];
+            nameEl.textContent = file.name;
+            const sizeKb = (file.size / 1024).toFixed(1);
+            sizeEl.textContent = file.size > 1048576 ? (file.size / 1048576).toFixed(2) + ' MB' : sizeKb + ' KB';
+            
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                thumb.src = evt.target.result;
+                emptyState.style.display = 'none';
+                previewState.style.display = 'flex';
+                zone.classList.add('has-file');
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    if (clearBtn) {
+        clearBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            input.value = '';
+            thumb.src = '';
+            emptyState.style.display = 'flex';
+            previewState.style.display = 'none';
+            zone.classList.remove('has-file');
+        });
+    }
+
+    if (changeBtn) {
+        changeBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            input.click();
+        });
+    }
+
+    zone.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        zone.style.borderColor = 'var(--pink-600)';
+    });
+    zone.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        zone.style.borderColor = '';
+    });
+    zone.addEventListener('drop', function(e) {
+        e.preventDefault();
+        zone.style.borderColor = '';
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+            input.files = e.dataTransfer.files;
+            input.dispatchEvent(new Event('change'));
+        }
+    });
+}
+</script>
+
+</body>
+</html>

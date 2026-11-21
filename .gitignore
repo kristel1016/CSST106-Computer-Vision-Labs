@@ -1,0 +1,24 @@
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+
+# Large weights
+*.pt
+*.onnx
+
+# Outputs and uploads (keep directories with .gitkeep)
+static/uploads/*
+!static/uploads/.gitkeep
+static/outputs/*
+!static/outputs/.gitkeep
+
+# OS generated
+.DS_Store
+Thumbs.db

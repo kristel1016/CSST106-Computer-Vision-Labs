@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block hero_kicker %}LAB ACTIVITY NO. 01 &bull; FOUNDATIONAL IMAGE OPS{% endblock %}
+{% block hero_title %}Image Manipulation &amp; Representation{% endblock %}
+{% block hero_subtitle %}Examine digital BGR matrices, inspect and modify pixel values with visual markers, and execute spatial cropping, scaling, and geometric rotation.{% endblock %}
+
+{% block content %}
+
+<!-- ── Upload & Parameters Card ── -->
+<div class="glass-card animate-in">
+    <div class="glass-card-header">
+        <div class="header-icon">
+            <svg viewBox="0 0 24 24"><path d="M19 7v2.99s-1.99.01-2 0V7h-3s.01-1.99 0-2h3V2h2v3h3v2h-3zm-3 4V8h-3V5H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-8h-3zM5 19l3-4 2 3 3-4 4 5H5z"/></svg>
+        </div>
+        Upload &amp; Configure Image Manipulation
+    </div>
+    <form method="POST" enctype="multipart/form-data">
+        <div class="form-grid-2x2">
+            <!-- Left 1: Input Image -->
+            <div class="form-group">
+                <label class="form-label-pink">
+                    <span>Input Image</span>
+                    <span class="form-label-sub">Required</span>
+                </label>
+                <div class="photo-upload-zone" id="zone-lab1">
+                    <input type="file" name="image" id="file-lab1" class="photo-file-input" accept="image/*" required>
+                    <div class="photo-empty-state">
+                        <div class="photo-upload-icon">
+                            <svg viewBox="0 0 24 24"><path d="M19 7v2.99s-1.99.01-2 0V7h-3s.01-1.99 0-2h3V2h2v3h3v2h-3zm-3 4V8h-3V5H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-8h-3zM5 19l3-4 2 3 3-4 4 5H5z"/></svg>
+                        </div>
+                        <div class="photo-upload-text">
+                            <span class="photo-upload-title">Choose image</span>
+                            <span class="photo-upload-sub">PNG, JPG, WEBP</span>
+                        </div>
+                        <button type="button" class="btn-choose-pill" onclick="document.getElementById('file-lab1').click()">Browse</button>
+                    </div>
+                    <div class="photo-preview-state" style="display:none;">
+                        <img class="photo-preview-thumb" src="" alt="Thumbnail">
+                        <div class="photo-preview-info">
+                            <span class="photo-filename"></span>
+                            <span class="photo-filesize"></span>
+                        </div>
+                        <div class="photo-actions">
+                            <button type="button" class="btn-change-photo">Change</button>
+                            <button type="button" class="btn-clear-photo" title="Remove image">✕</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right 1: Resize Scale -->
+            <div class="form-group">
+                <label class="form-label-pink">
+                    <span>Resize Scale (%)</span>
+                    <span class="form-label-sub">10% - 200%</span>
+                </label>
+                <input type="number" name="scale_percent" class="form-input-pink" value="50" min="10" max="200">
+            </div>
+
+            <!-- Left 2: Pixel X Coord -->
+            <div class="form-group">
+                <label class="form-label-pink">
+                    <span>Pixel X Coordinate</span>
+                    <span class="form-label-sub">Horizontal</span>
+                </label>
+                <input type="number" name="coord_x" class="form-input-pink" value="50" min="0">
+            </div>
+
+            <!-- Right 2: Pixel Y Coord -->
+            <div class="form-group">
+                <label class="form-label-pink">
+                    <span>Pixel Y Coordinate</span>
+                    <span class="form-label-sub">Vertical</span>
+                </label>
+                <input type="number" name="coord_y" class="form-input-pink" value="50" min="0">
+            </div>
+        </div>
+
+        <div class="form-actions-bar">
+            <button type="submit" class="btn-pink">
+                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                Run Lab 1
+            </button>
+        </div>
+    </form>
+    {% if error %}
+        <div class="alert-pink">{{ error }}</div>
+    {% endif %}
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    initPhotoUpload("zone-lab1", "file-lab1");
+});
+</script>
+
+{% if results %}
+
+<!-- ── Part 1: Pixel Properties ── -->
+<div class="glass-card animate-in">
+    <div class="glass-card-header">
+        <div class="header-icon">
+            <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zM7 10h2v7H7zm4-3h2v10h-2zm4 6h2v4h-2z"/></svg>
+        </div>
+        Part 1 — Digital Image Matrix &amp; Pixel Properties
+    </div>
+    <table class="data-table">
+        <tr>
+            <th>Original Image Shape</th>
+            <td>{{ results.shape }}</td>
+        </tr>
+        <tr>
+            <th>Color Channel Ordering</th>
+            <td>{{ results.color_order }}</td>
+        </tr>
+        <tr>
+            <th>Grayscale Image Shape</th>
+            <td>{{ results.gray_shape }}</td>
+        </tr>
+        <tr>
+            <th>Target Pixel Coordinate</th>
+            <td>{{ results.coord }}</td>
+        </tr>
+        <tr>
+            <th>Original Pixel Intensity</th>
+            <td>{{ results.original_pixel }}</td>
+        </tr>
+        <tr>
+            <th>Modified Pixel Intensity</th>
+            <td>{{ results.modified_pixel }} <span style="color:var(--text-muted); font-size:0.82rem;">(15×15 Red Marker)</span></td>
+        </tr>
+    </table>
+</div>
+
+<!-- ── Part 2: Spatial Transforms ── -->
+<div class="glass-card animate-in">
+    <div class="glass-card-header">
+        <div class="header-icon">
+            <svg viewBox="0 0 24 24"><path d="M3 5v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2H5c-1.11 0-2 .9-2 2zm12 4c0 1.66-1.34 3-3 3s-3-1.34-3-3 1.34-3 3-3 3 1.34 3 3z"/></svg>
+        </div>
+        Part 2 — Spatial Operations &amp; Geometric Transforms
+    </div>
+    <table class="data-table">
+        <tr>
+            <th>ROI Crop Region</th>
+            <td>{{ results.roi_bounds }} <span style="color:var(--text-muted); font-size:0.82rem;">(Center 50%)</span></td>
+        </tr>
+        <tr>
+            <th>Resized Dimensions</th>
+            <td>{{ results.resized_dim }}</td>
+        </tr>
+        <tr>
+            <th>Rotated Dimensions</th>
+            <td>{{ results.rotated_dim }} <span style="color:var(--text-muted); font-size:0.82rem;">(90° Clockwise)</span></td>
+        </tr>
+    </table>
+</div>
+
+<!-- ── Output Images Grid ── -->
+<div class="page-title" style="margin-top:0.5rem; text-align:center;">
+    <h2 style="font-family:var(--font-serif); font-size:1.8rem; font-weight:700;">Output Gallery</h2>
+    <p style="color:var(--text-muted); font-size:0.9rem;">Visual results from each processing step</p>
+</div>
+<hr class="section-divider">
+
+<div class="output-grid">
+    <div class="output-card animate-in">
+        <div class="output-card-label">
+            <span class="step-badge">1</span>
+            Original Color Image (BGR)
+        </div>
+        <img src="{{ url_for('static', filename='outputs/' + results.images.original) }}" alt="Original">
+    </div>
+    <div class="output-card animate-in">
+        <div class="output-card-label">
+            <span class="step-badge">2</span>
+            Grayscale Conversion
+        </div>
+        <img src="{{ url_for('static', filename='outputs/' + results.images.grayscale) }}" alt="Grayscale">
+    </div>
+    <div class="output-card animate-in">
+        <div class="output-card-label">
+            <span class="step-badge">3</span>
+            Pixel Modification at {{ results.coord }}
+        </div>
+        <img src="{{ url_for('static', filename='outputs/' + results.images.pixel_mod) }}" alt="Pixel Modified">
+    </div>
+    <div class="output-card animate-in">
+        <div class="output-card-label">
+            <span class="step-badge">4</span>
+            Cropped ROI ({{ results.roi_bounds }})
+        </div>
+        <img src="{{ url_for('static', filename='outputs/' + results.images.cropped) }}" alt="Cropped">
+    </div>
+    <div class="output-card animate-in">
+        <div class="output-card-label">
+            <span class="step-badge">5</span>
+            Resized ({{ results.resized_dim }})
+        </div>
+        <img src="{{ url_for('static', filename='outputs/' + results.images.resized) }}" alt="Resized">
+    </div>
+    <div class="output-card animate-in">
+        <div class="output-card-label">
+            <span class="step-badge">6</span>
+            Rotated 90° Clockwise ({{ results.rotated_dim }})
+        </div>
+        <img src="{{ url_for('static', filename='outputs/' + results.images.rotated) }}" alt="Rotated">
+    </div>
+</div>
+
+{% endif %}
+
+{% endblock %}

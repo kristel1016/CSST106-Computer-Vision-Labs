@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block hero_kicker %}LAB ACTIVITY NO. 07 &bull; IMAGE SEGMENTATION{% endblock %}
+{% block hero_title %}Thresholding, Watershed &amp; Clustering{% endblock %}
+{% block hero_subtitle %}Compare segmentation paradigms: Otsu global thresholding, adaptive Gaussian, distance-transform watershed, Canny contours, and K-Means clustering.{% endblock %}
+
+{% block content %}
+
+<!-- ── Upload & Parameters Card ── -->
+<div class="glass-card animate-in">
+    <div class="glass-card-header">
+        <div class="header-icon">
+            <svg viewBox="0 0 24 24"><path d="M19 7v2.99s-1.99.01-2 0V7h-3s.01-1.99 0-2h3V2h2v3h3v2h-3zm-3 4V8h-3V5H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-8h-3zM5 19l3-4 2 3 3-4 4 5H5z"/></svg>
+        </div>
+        Upload &amp; Configure Segmentation Parameters
+    </div>
+    <form method="POST" enctype="multipart/form-data">
+        <div class="form-grid-2x2">
+            <!-- Left 1: Input Image -->
+            <div class="form-group">
+                <label class="form-label-pink">
+                    <span>Input Image</span>
+                    <span class="form-label-sub">Required</span>
+                </label>
+                <div class="photo-upload-zone" id="zone-lab7">
+                    <input type="file" name="image" id="file-lab7" class="photo-file-input" accept="image/*" required>
+                    <div class="photo-empty-state">
+                        <div class="photo-upload-icon">
+                            <svg viewBox="0 0 24 24"><path d="M19 7v2.99s-1.99.01-2 0V7h-3s.01-1.99 0-2h3V2h2v3h3v2h-3zm-3 4V8h-3V5H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-8h-3zM5 19l3-4 2 3 3-4 4 5H5z"/></svg>
+                        </div>
+                        <div class="photo-upload-text">
+                            <span class="photo-upload-title">Choose image</span>
+                            <span class="photo-upload-sub">PNG, JPG, WEBP</span>
+                        </div>
+                        <button type="button" class="btn-choose-pill" onclick="document.getElementById('file-lab7').click()">Browse</button>
+                    </div>
+                    <div class="photo-preview-state" style="display:none;">
+                        <img class="photo-preview-thumb" src="" alt="Thumbnail">
+                        <div class="photo-preview-info">
+                            <span class="photo-filename"></span>
+                            <span class="photo-filesize"></span>
+                        </div>
+                        <div class="photo-actions">
+                            <button type="button" class="btn-change-photo">Change</button>
+                            <button type="button" class="btn-clear-photo" title="Remove image">✕</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right 1: K-Means Clusters -->
+            <div class="form-group">
+                <label class="form-label-pink">
+                    <span>K-Means Clusters (k)</span>
+                    <span class="form-label-sub">Color Partitions: 2 to 8</span>
+                </label>
+                <input type="number" name="k_clusters" class="form-input-pink" value="3" min="2" max="8">
+            </div>
+
+            <!-- Left 2: Multi-Paradigm Overview -->
+            <div class="form-group">
+                <label class="form-label-pink">
+                    <span>Segmentation Algorithms</span>
+                    <span class="form-label-sub">Applied Concurrently</span>
+                </label>
+                <input type="text" class="form-input-pink" value="Otsu, Adaptive, Watershed &amp; K-Means" readonly style="background:rgba(255,255,255,0.5); cursor:default;">
+            </div>
+
+            <!-- Right 2: Adaptive Block Size -->
+            <div class="form-group">
+                <label class="form-label-pink">
+                    <span>Adaptive Block Window</span>
+                    <span class="form-label-sub">Odd Size: 3 to 31</span>
+                </label>
+                <input type="number" name="adaptive_block" class="form-input-pink" value="11" min="3" max="31">
+            </div>
+        </div>
+
+        <div class="form-actions-bar">
+            <button type="submit" class="btn-pink">
+                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                Run Lab 7: Segmentation
+            </button>
+        </div>
+    </form>
+    {% if error %}
+        <div class="alert-pink">{{ error }}</div>
+    {% endif %}
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    initPhotoUpload("zone-lab7", "file-lab7");
+});
+</script>
+
+{% if results %}
+
+<!-- ── Segmentation Results Summary ── -->
+<div class="glass-card animate-in">
+    <div class="glass-card-header">
+        <div class="header-icon">
+            <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zM7 10h2v7H7zm4-3h2v10h-2zm4 6h2v4h-2z"/></svg>
+        </div>
+        Comparative Segmentation Metrics
+    </div>
+    <table class="data-table">
+        <tr>
+            <th>Otsu Optimal Threshold</th>
+            <td>{{ results.otsu_optimal_threshold }} (Minimizes intra-class variance)</td>
+        </tr>
+        <tr>
+            <th>Adaptive Threshold Window</th>
+            <td>{{ results.adaptive_block_size }} (Compensates for uneven illumination)</td>
+        </tr>
+        <tr>
+            <th>Watershed Region Segments</th>
+            <td>{{ results.watershed_regions }} (Separates touching object clusters)</td>
+        </tr>
+        <tr>
+            <th>Edge-Based Contours</th>
+            <td>{{ results.contours_found }} closed perimeter boundaries detected</td>
+        </tr>
+        <tr>
+            <th>Color Clustering Partition</th>
+            <td>{{ results.kmeans_k }} color partitions in feature space</td>
+        </tr>
+    </table>
+</div>
+
+<!-- ── Output Images Grid ── -->
+<div class="page-title" style="margin-top:0.5rem;">
+    <h2>Segmentation Methods Gallery</h2>
+    <p>Comparing the 4 major paradigm techniques on the same input image</p>
+</div>
+<hr class="section-divider">
+
+<div class="output-grid">
+    <div class="output-card animate-in">
+        <div class="output-card-label">
+            <span class="step-badge">1</span>
+            Original Color Image
+        </div>
+        <img src="{{ url_for('static', filename='outputs/' + results.images.original) }}" alt="Original">
+    </div>
+    <div class="output-card animate-in">
+        <div class="output-card-label">
+            <span class="step-badge">2</span>
+            Global Otsu Thresholding
+        </div>
+        <img src="{{ url_for('static', filename='outputs/' + results.images.otsu) }}" alt="Otsu">
+    </div>
+    <div class="output-card animate-in">
+        <div class="output-card-label">
+            <span class="step-badge">3</span>
+            Adaptive Gaussian Thresholding
+        </div>
+        <img src="{{ url_for('static', filename='outputs/' + results.images.adaptive) }}" alt="Adaptive">
+    </div>
+    <div class="output-card animate-in">
+        <div class="output-card-label">
+            <span class="step-badge">4</span>
+            Region-Based: Watershed Transform
+        </div>
+        <img src="{{ url_for('static', filename='outputs/' + results.images.watershed) }}" alt="Watershed">
+    </div>
+    <div class="output-card animate-in">
+        <div class="output-card-label">
+            <span class="step-badge">5</span>
+            Edge-Based: Closed Contours
+        </div>
+        <img src="{{ url_for('static', filename='outputs/' + results.images.edge_contours) }}" alt="Edge Contours">
+    </div>
+    <div class="output-card animate-in">
+        <div class="output-card-label">
+            <span class="step-badge">6</span>
+            Semantic/Color: K-Means Clustering
+        </div>
+        <img src="{{ url_for('static', filename='outputs/' + results.images.kmeans) }}" alt="K-Means">
+    </div>
+</div>
+
+{% endif %}
+
+{% endblock %}

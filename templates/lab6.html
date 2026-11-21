@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block hero_kicker %}LAB ACTIVITY NO. 06 &bull; OBJECT DETECTION{% endblock %}
+{% block hero_title %}Deep Learning Object Detection with YOLO{% endblock %}
+{% block hero_subtitle %}Run real-time SOTA neural inference using YOLOv11 &amp; YOLOv8 architectures to detect multi-class bounding box coordinates and confidences.{% endblock %}
+
+{% block content %}
+
+<!-- ── Upload & Parameters Card ── -->
+<div class="glass-card animate-in">
+    <div class="glass-card-header">
+        <div class="header-icon">
+            <svg viewBox="0 0 24 24"><path d="M19 7v2.99s-1.99.01-2 0V7h-3s.01-1.99 0-2h3V2h2v3h3v2h-3zm-3 4V8h-3V5H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-8h-3zM5 19l3-4 2 3 3-4 4 5H5z"/></svg>
+        </div>
+        Upload &amp; Configure YOLO Detection
+    </div>
+    <form method="POST" enctype="multipart/form-data">
+        <div class="form-grid-2x2">
+            <!-- Left 1: Input Scene Image -->
+            <div class="form-group">
+                <label class="form-label-pink">
+                    <span>Scene Image</span>
+                    <span class="form-label-sub">Required</span>
+                </label>
+                <div class="photo-upload-zone" id="zone-lab6">
+                    <input type="file" name="image" id="file-lab6" class="photo-file-input" accept="image/*" required>
+                    <div class="photo-empty-state">
+                        <div class="photo-upload-icon">
+                            <svg viewBox="0 0 24 24"><path d="M19 7v2.99s-1.99.01-2 0V7h-3s.01-1.99 0-2h3V2h2v3h3v2h-3zm-3 4V8h-3V5H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-8h-3zM5 19l3-4 2 3 3-4 4 5H5z"/></svg>
+                        </div>
+                        <div class="photo-upload-text">
+                            <span class="photo-upload-title">Choose image</span>
+                            <span class="photo-upload-sub">PNG, JPG, WEBP</span>
+                        </div>
+                        <button type="button" class="btn-choose-pill" onclick="document.getElementById('file-lab6').click()">Browse</button>
+                    </div>
+                    <div class="photo-preview-state" style="display:none;">
+                        <img class="photo-preview-thumb" src="" alt="Thumbnail">
+                        <div class="photo-preview-info">
+                            <span class="photo-filename"></span>
+                            <span class="photo-filesize"></span>
+                        </div>
+                        <div class="photo-actions">
+                            <button type="button" class="btn-change-photo">Change</button>
+                            <button type="button" class="btn-clear-photo" title="Remove image">✕</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right 1: Confidence Threshold -->
+            <div class="form-group">
+                <label class="form-label-pink">
+                    <span>Confidence Threshold</span>
+                    <span class="form-label-sub">Cutoff: 0.05 - 0.95</span>
+                </label>
+                <input type="number" name="conf_threshold" class="form-input-pink" value="0.25" min="0.05" max="0.95" step="0.05">
+            </div>
+
+            <!-- Left 2: YOLO Architecture -->
+            <div class="form-group">
+                <label class="form-label-pink">
+                    <span>YOLO Model Architecture</span>
+                    <span class="form-label-sub">Ultralytics Pretrained</span>
+                </label>
+                <select name="model_choice" class="form-input-pink">
+                    <option value="yolo11n.pt" selected>YOLOv11 Nano (Latest SOTA)</option>
+                    <option value="yolov8n.pt">YOLOv8 Nano (Stable Baseline)</option>
+                </select>
+            </div>
+
+            <!-- Right 2: Device / Backend Target -->
+            <div class="form-group">
+                <label class="form-label-pink">
+                    <span>Inference Backend</span>
+                    <span class="form-label-sub">Optimized Engine</span>
+                </label>
+                <input type="text" class="form-input-pink" value="PyTorch CPU Tensor Inference" readonly style="background:rgba(255,255,255,0.5); cursor:default;">
+            </div>
+        </div>
+
+        <div class="form-actions-bar">
+            <button type="submit" class="btn-pink">
+                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                Detect Objects
+            </button>
+        </div>
+    </form>
+    {% if error %}
+        <div class="alert-pink">{{ error }}</div>
+    {% endif %}
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    initPhotoUpload("zone-lab6", "file-lab6");
+});
+</script>
+
+{% if results %}
+
+<!-- ── Inference Performance Metrics ── -->
+<div class="glass-card animate-in">
+    <div class="glass-card-header">
+        <div class="header-icon">
+            <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zM7 10h2v7H7zm4-3h2v10h-2zm4 6h2v4h-2z"/></svg>
+        </div>
+        YOLO Model Inference Summary
+    </div>
+    <table class="data-table">
+        <tr>
+            <th>Detection Engine</th>
+            <td>{{ results.engine }} (Model: <code>{{ results.model_used }}</code>)</td>
+        </tr>
+        <tr>
+            <th>Inference Latency</th>
+            <td><strong>{{ results.inference_time }}</strong> per forward pass</td>
+        </tr>
+        <tr>
+            <th>Confidence Cutoff</th>
+            <td>{{ results.conf_threshold }} minimum detection confidence</td>
+        </tr>
+        <tr>
+            <th>Total Objects Detected</th>
+            <td><strong>{{ results.total_objects }}</strong> targets bounded</td>
+        </tr>
+        <tr>
+            <th>Class Breakdown</th>
+            <td>{{ results.class_summary }}</td>
+        </tr>
+    </table>
+</div>
+
+<!-- ── Output Images Grid ── -->
+<div class="row" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap:1.5rem; margin-bottom:1.75rem;">
+    <div class="output-card animate-in">
+        <div class="output-card-label">
+            <span class="step-badge">1</span>
+            Original Uploaded Image
+        </div>
+        <img src="{{ url_for('static', filename='outputs/' + results.images.original) }}" alt="Original Image">
+    </div>
+    <div class="output-card animate-in">
+        <div class="output-card-label">
+            <span class="step-badge">2</span>
+            YOLO Detected Bounding Boxes &amp; Class Labels
+        </div>
+        <img src="{{ url_for('static', filename='outputs/' + results.images.detected) }}" alt="YOLO Detected">
+    </div>
+</div>
+
+<!-- ── Bounding Box Details Table ── -->
+<div class="glass-card animate-in">
+    <div class="glass-card-header">
+        <div class="header-icon">
+            <svg viewBox="0 0 24 24"><path d="M3 5v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2H5c-1.11 0-2 .9-2 2zm12 4c0 1.66-1.34 3-3 3s-3-1.34-3-3 1.34-3 3-3 3 1.34 3 3z"/></svg>
+        </div>
+        Identified Bounding Box Coordinates (x1, y1, x2, y2)
+    </div>
+    {% if results.detections %}
+    <table class="data-table">
+        <thead>
+            <tr style="background:rgba(255,107,138,0.08);">
+                <th style="width:10%;">#</th>
+                <th style="width:25%;">Class Label</th>
+                <th style="width:20%;">Confidence</th>
+                <th style="width:25%;">Bounding Box [x1, y1, x2, y2]</th>
+                <th style="width:20%;">Dimensions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for d in results.detections %}
+            <tr>
+                <td><strong>{{ loop.index }}</strong></td>
+                <td><span style="background:rgba(244,80,110,0.15); color:var(--pink-700); padding:3px 10px; border-radius:12px; font-weight:600;">{{ d.class }}</span></td>
+                <td>{{ d.confidence }}</td>
+                <td><code>{{ d.box }}</code></td>
+                <td>{{ d.width_height }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="color:var(--text-muted); margin:0;">No objects detected exceeding confidence threshold. Try lowering threshold to 0.15.</p>
+    {% endif %}
+</div>
+
+{% endif %}
+
+{% endblock %}

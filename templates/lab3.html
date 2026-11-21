@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block hero_kicker %}LAB ACTIVITY NO. 03 &bull; CONTRAST ENHANCEMENT{% endblock %}
+{% block hero_title %}Histogram Equalization &amp; CLAHE{% endblock %}
+{% block hero_subtitle %}Redistribute pixel intensity probability densities across grayscale, YUV color luminance, linear contrast stretching, and localized CLAHE tiles.{% endblock %}
+
+{% block content %}
+
+<!-- ── Upload & Parameters Card ── -->
+<div class="glass-card animate-in">
+    <div class="glass-card-header">
+        <div class="header-icon">
+            <svg viewBox="0 0 24 24"><path d="M19 7v2.99s-1.99.01-2 0V7h-3s.01-1.99 0-2h3V2h2v3h3v2h-3zm-3 4V8h-3V5H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-8h-3zM5 19l3-4 2 3 3-4 4 5H5z"/></svg>
+        </div>
+        Upload &amp; Configure Contrast Enhancement
+    </div>
+    <form method="POST" enctype="multipart/form-data">
+        <div class="form-grid-2x2">
+            <!-- Left 1: Input Image -->
+            <div class="form-group">
+                <label class="form-label-pink">
+                    <span>Input Image</span>
+                    <span class="form-label-sub">Required</span>
+                </label>
+                <div class="photo-upload-zone" id="zone-lab3">
+                    <input type="file" name="image" id="file-lab3" class="photo-file-input" accept="image/*" required>
+                    <div class="photo-empty-state">
+                        <div class="photo-upload-icon">
+                            <svg viewBox="0 0 24 24"><path d="M19 7v2.99s-1.99.01-2 0V7h-3s.01-1.99 0-2h3V2h2v3h3v2h-3zm-3 4V8h-3V5H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-8h-3zM5 19l3-4 2 3 3-4 4 5H5z"/></svg>
+                        </div>
+                        <div class="photo-upload-text">
+                            <span class="photo-upload-title">Choose image</span>
+                            <span class="photo-upload-sub">PNG, JPG, WEBP</span>
+                        </div>
+                        <button type="button" class="btn-choose-pill" onclick="document.getElementById('file-lab3').click()">Browse</button>
+                    </div>
+                    <div class="photo-preview-state" style="display:none;">
+                        <img class="photo-preview-thumb" src="" alt="Thumbnail">
+                        <div class="photo-preview-info">
+                            <span class="photo-filename"></span>
+                            <span class="photo-filesize"></span>
+                        </div>
+                        <div class="photo-actions">
+                            <button type="button" class="btn-change-photo">Change</button>
+                            <button type="button" class="btn-clear-photo" title="Remove image">✕</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right 1: CLAHE Clip Limit -->
+            <div class="form-group">
+                <label class="form-label-pink">
+                    <span>CLAHE Clip Limit</span>
+                    <span class="form-label-sub">Contrast Threshold: 1.0 - 10.0</span>
+                </label>
+                <input type="number" name="clip_limit" class="form-input-pink" value="2.0" min="1.0" max="10.0" step="0.5">
+            </div>
+
+            <!-- Left 2: Color Space Equalization Mode -->
+            <div class="form-group">
+                <label class="form-label-pink">
+                    <span>Equalization Target</span>
+                    <span class="form-label-sub">Luminance Channels</span>
+                </label>
+                <input type="text" class="form-input-pink" value="YUV (Y) &amp; LAB (L*) Luminance" readonly style="background:rgba(255,255,255,0.5); cursor:default;">
+            </div>
+
+            <!-- Right 2: CLAHE Tile Grid Size -->
+            <div class="form-group">
+                <label class="form-label-pink">
+                    <span>CLAHE Tile Grid Size</span>
+                    <span class="form-label-sub">Grid Size: 2×2 to 32×32</span>
+                </label>
+                <input type="number" name="tile_grid" class="form-input-pink" value="8" min="2" max="32">
+            </div>
+        </div>
+
+        <div class="form-actions-bar">
+            <button type="submit" class="btn-pink">
+                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                Run Lab 3: Histogram Equalization
+            </button>
+        </div>
+    </form>
+    {% if error %}
+        <div class="alert-pink">{{ error }}</div>
+    {% endif %}
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    initPhotoUpload("zone-lab3", "file-lab3");
+});
+</script>
+
+{% if results %}
+
+<!-- ── Statistical Summary ── -->
+<div class="glass-card animate-in">
+    <div class="glass-card-header">
+        <div class="header-icon">
+            <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zM7 10h2v7H7zm4-3h2v10h-2zm4 6h2v4h-2z"/></svg>
+        </div>
+        Contrast &amp; Intensity Distribution Analysis
+    </div>
+    <table class="data-table">
+        <tr>
+            <th>Original Mean Intensity</th>
+            <td>{{ results.mean_brightness_orig }}</td>
+        </tr>
+        <tr>
+            <th>Equalized Mean Intensity</th>
+            <td>{{ results.mean_brightness_eq }}</td>
+        </tr>
+        <tr>
+            <th>Contrast (Original σ)</th>
+            <td>{{ results.std_orig }}</td>
+        </tr>
+        <tr>
+            <th>Global Equalized Contrast</th>
+            <td>{{ results.std_eq }}</td>
+        </tr>
+        <tr>
+            <th>Linear Stretching Contrast</th>
+            <td>{{ results.std_stretch }}</td>
+        </tr>
+        <tr>
+            <th>Adaptive CLAHE Contrast</th>
+            <td>{{ results.std_clahe }} (Parameters: {{ results.clahe_params }})</td>
+        </tr>
+    </table>
+</div>
+
+<!-- ── Histogram Distribution Charts ── -->
+<div class="glass-card animate-in">
+    <div class="glass-card-header">
+        <div class="header-icon">
+            <svg viewBox="0 0 24 24"><path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/></svg>
+        </div>
+        Comparative Pixel Intensity Histograms
+    </div>
+    <div style="text-align:center;">
+        <img src="{{ url_for('static', filename='outputs/' + results.images.histogram_chart) }}" style="max-width:100%; border-radius:14px; box-shadow:0 4px 18px rgba(244,80,110,0.12);" alt="Histogram Analysis">
+    </div>
+</div>
+
+<!-- ── Output Images Grid ── -->
+<div class="page-title" style="margin-top:0.5rem;">
+    <h2>Visual Enhancement Results</h2>
+    <p>Comparing Global Equalization, Linear Stretching, and Adaptive CLAHE</p>
+</div>
+<hr class="section-divider">
+
+<div class="output-grid">
+    <div class="output-card animate-in">
+        <div class="output-card-label">
+            <span class="step-badge">1</span>
+            Original Color Image
+        </div>
+        <img src="{{ url_for('static', filename='outputs/' + results.images.original) }}" alt="Original">
+    </div>
+    <div class="output-card animate-in">
+        <div class="output-card-label">
+            <span class="step-badge">2</span>
+            Grayscale Global Equalized
+        </div>
+        <img src="{{ url_for('static', filename='outputs/' + results.images.gray_equalized) }}" alt="Gray Eq">
+    </div>
+    <div class="output-card animate-in">
+        <div class="output-card-label">
+            <span class="step-badge">3</span>
+            Color Equalized (YUV Luminance)
+        </div>
+        <img src="{{ url_for('static', filename='outputs/' + results.images.color_equalized) }}" alt="Color Eq">
+    </div>
+    <div class="output-card animate-in">
+        <div class="output-card-label">
+            <span class="step-badge">4</span>
+            Linear Contrast Stretching (2-98%)
+        </div>
+        <img src="{{ url_for('static', filename='outputs/' + results.images.contrast_stretched) }}" alt="Stretched">
+    </div>
+    <div class="output-card animate-in">
+        <div class="output-card-label">
+            <span class="step-badge">5</span>
+            CLAHE Grayscale (Adaptive)
+        </div>
+        <img src="{{ url_for('static', filename='outputs/' + results.images.clahe_gray) }}" alt="CLAHE Gray">
+    </div>
+    <div class="output-card animate-in">
+        <div class="output-card-label">
+            <span class="step-badge">6</span>
+            CLAHE Color (LAB Luminance L*)
+        </div>
+        <img src="{{ url_for('static', filename='outputs/' + results.images.clahe_color) }}" alt="CLAHE Color">
+    </div>
+</div>
+
+{% endif %}
+
+{% endblock %}
