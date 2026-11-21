@@ -71,16 +71,16 @@ body::after {
     -webkit-backdrop-filter: blur(24px);
     border-bottom: 1px solid rgba(255, 255, 255, 0.8);
     box-shadow: 0 4px 20px rgba(244, 80, 110, 0.06);
-    padding: 0.75rem 0;
+    padding: 1.05rem 0;
     position: sticky;
     top: 0;
     z-index: 1000;
 }
 
 .nav-container {
-    max-width: 1180px;
+    max-width: 1540px;
     margin: 0 auto;
-    padding: 0 1.25rem;
+    padding: 0 2rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -91,12 +91,12 @@ body::after {
 .brand-editorial {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     text-decoration: none;
 }
 .brand-circle {
-    width: 32px;
-    height: 32px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
     background: var(--pink-btn);
     color: #fff;
@@ -104,14 +104,18 @@ body::after {
     align-items: center;
     justify-content: center;
     font-weight: 800;
-    font-size: 0.85rem;
-    box-shadow: 0 4px 12px rgba(244, 80, 110, 0.35);
+    font-size: 0.95rem;
+    box-shadow: 0 4px 14px rgba(244, 80, 110, 0.35);
     letter-spacing: -0.5px;
+    transition: transform 0.25s ease;
+}
+.brand-editorial:hover .brand-circle {
+    transform: scale(1.06);
 }
 .brand-name {
-    font-size: 0.82rem;
+    font-size: 0.92rem;
     font-weight: 700;
-    letter-spacing: 1.5px;
+    letter-spacing: 2px;
     text-transform: uppercase;
     color: var(--pink-600);
 }
@@ -131,30 +135,30 @@ body::after {
 .btn-dropdown-trigger {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    padding: 8px 18px;
+    gap: 12px;
+    padding: 10px 24px;
     background: var(--pink-btn);
     color: #fff;
     border: none;
     border-radius: 30px;
     font-family: var(--font-sans);
     font-weight: 600;
-    font-size: 0.85rem;
-    letter-spacing: 0.2px;
+    font-size: 0.92rem;
+    letter-spacing: 0.3px;
     cursor: pointer;
-    box-shadow: 0 4px 14px rgba(244, 80, 110, 0.32);
+    box-shadow: 0 4px 16px rgba(244, 80, 110, 0.32);
     transition: all 0.25s ease;
 }
 
 .btn-dropdown-trigger:hover {
     background: var(--pink-btn-hover);
-    box-shadow: 0 6px 18px rgba(244, 80, 110, 0.42);
+    box-shadow: 0 6px 20px rgba(244, 80, 110, 0.42);
     transform: translateY(-1px);
 }
 
 .dropdown-arrow-icon {
-    width: 18px;
-    height: 18px;
+    width: 20px;
+    height: 20px;
     fill: #fff;
     transition: transform 0.25s ease;
 }
@@ -166,18 +170,22 @@ body::after {
 /* Glass Dropdown Panel */
 .dropdown-glass-panel {
     position: absolute;
-    top: calc(100% + 10px);
+    top: calc(100% + 12px);
     right: 0;
-    width: 290px;
-    background: rgba(255, 255, 255, 0.95);
+    width: 310px;
+    background: rgba(255, 255, 255, 0.96);
     backdrop-filter: blur(24px);
     -webkit-backdrop-filter: blur(24px);
     border: 1.5px solid var(--pink-200);
-    border-radius: 18px;
-    box-shadow: 0 12px 40px rgba(244, 80, 110, 0.18);
-    padding: 8px;
+    border-radius: 20px;
+    box-shadow: 0 14px 45px rgba(244, 80, 110, 0.20);
+    padding: 10px;
     display: none;
     flex-direction: column;
+    gap: 4px;
+    z-index: 2000;
+    animation: fadeInDown 0.22s ease forwards;
+}
     gap: 4px;
     z-index: 2000;
     animation: fadeInDown 0.22s ease forwards;
