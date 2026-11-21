@@ -263,41 +263,99 @@ body::after {
 }
 
 /* ── Editorial Hero Header (Reference Style: "Simple and Tasty Recipes") ── */
+/* ── Overview vs Lab Page Presentation Styling ── */
+body.is-overview-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+body.is-overview-page .presentation-header-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 2.5rem 0 4rem;
+}
+
+body.is-lab-page .presentation-header-wrap {
+    padding: 1.2rem 0 0.5rem;
+}
+
+body.is-lab-page .editorial-hero {
+    padding: 1.2rem 1rem 0.8rem;
+}
+
+body.is-lab-page .hero-title-editorial {
+    font-size: clamp(2.2rem, 3.2vw, 2.9rem);
+    margin-bottom: 0.5rem;
+}
+
+body.is-lab-page .hero-subtitle-editorial {
+    margin-bottom: 1.4rem;
+    font-size: 0.96rem;
+}
+
+body.is-lab-page .lab-showcase-container {
+    margin-bottom: 1.8rem;
+}
+
+body.is-lab-page .lab-showcase-card {
+    min-height: 175px;
+    padding: 2.8rem 1rem 1rem;
+}
+
+body.is-lab-page .card-floating-badge {
+    width: 48px;
+    height: 48px;
+    top: -22px;
+}
+
+body.is-lab-page .card-floating-badge svg {
+    width: 22px;
+    height: 22px;
+}
+
+.presentation-header-wrap {
+    width: 100%;
+}
+
 .editorial-hero {
     text-align: center;
-    padding: 2.2rem 1rem 1.6rem;
-    max-width: 860px;
+    padding: 2.2rem 1.5rem 1.8rem;
+    max-width: 1000px;
     margin: 0 auto;
     position: relative;
     z-index: 1;
 }
 
 .hero-kicker {
-    font-size: 0.75rem;
+    font-size: 0.85rem;
     font-weight: 700;
-    letter-spacing: 2px;
+    letter-spacing: 2.5px;
     text-transform: uppercase;
     color: var(--pink-600);
-    margin-bottom: 0.6rem;
+    margin-bottom: 0.8rem;
     display: inline-block;
 }
 
 .hero-title-editorial {
     font-family: var(--font-serif);
-    font-size: 2.75rem;
+    font-size: clamp(2.8rem, 4.4vw, 4.2rem);
     font-weight: 800;
     line-height: 1.15;
     color: #1a1a1a;
-    margin: 0 0 0.85rem;
+    margin: 0 auto 1.1rem;
+    max-width: 980px;
     letter-spacing: -0.5px;
 }
 
 .hero-subtitle-editorial {
-    font-size: 0.95rem;
+    font-size: 1.12rem;
     color: var(--text-muted);
-    max-width: 620px;
-    margin: 0 auto 1.25rem;
-    line-height: 1.6;
+    max-width: 760px;
+    margin: 0 auto 2.4rem;
+    line-height: 1.7;
 }
 
 .hero-author-pill {
@@ -327,29 +385,36 @@ body::after {
 
 /* ── Interactive Lab Cards Showcase (Reference Style: Carousel Cards with Circular Floating Badges) ── */
 .lab-showcase-container {
-    max-width: 1180px;
-    margin: 0 auto 2.2rem;
-    padding: 0 1.25rem;
+    max-width: 1540px;
+    margin: 0 auto 2.5rem;
+    padding: 0 2rem;
     position: relative;
     z-index: 1;
+    width: 100%;
 }
 
 .lab-showcase-row {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-    gap: 14px;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 20px;
     align-items: stretch;
 }
 
-@media (max-width: 992px) {
+@media (max-width: 1280px) {
+    .lab-showcase-row {
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    }
+}
+
+@media (max-width: 920px) {
     .lab-showcase-row {
         display: flex;
         overflow-x: auto;
-        padding-bottom: 10px;
+        padding-bottom: 16px;
         scroll-snap-type: x mandatory;
     }
     .lab-showcase-card {
-        min-width: 145px;
+        min-width: 185px;
         scroll-snap-align: start;
     }
 }
@@ -359,88 +424,122 @@ body::after {
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     border: 1.5px solid var(--glass-border);
-    border-radius: 18px;
-    padding: 2.2rem 0.85rem 0.85rem;
+    border-radius: 24px;
+    padding: 3.2rem 1.15rem 1.3rem;
     text-align: center;
     text-decoration: none;
     color: var(--text-dark);
     position: relative;
-    box-shadow: 0 4px 18px rgba(244, 80, 110, 0.06);
-    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    min-height: 220px;
+    box-shadow: 0 6px 24px rgba(244, 80, 110, 0.08);
+    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
 }
 
 .lab-showcase-card:hover {
-    transform: translateY(-4px);
+    transform: translateY(-8px);
     border-color: var(--pink-400);
-    box-shadow: 0 12px 30px rgba(244, 80, 110, 0.16);
-    background: #fff;
+    box-shadow: 0 16px 36px rgba(244, 80, 110, 0.20);
+    background: #ffffff;
 }
 
 .lab-showcase-card.active {
     border-color: var(--pink-500);
-    background: #fff;
-    box-shadow: 0 8px 24px rgba(244, 80, 110, 0.22);
+    background: #ffffff;
+    box-shadow: 0 12px 30px rgba(244, 80, 110, 0.25);
 }
 
 /* Floating Circular Badge Overlapping Top (Reference Dish Photo Style) */
 .card-floating-badge {
     position: absolute;
-    top: -18px;
+    top: -26px;
     left: 50%;
     transform: translateX(-50%);
-    width: 44px;
-    height: 44px;
+    width: 58px;
+    height: 58px;
     border-radius: 50%;
-    background: #fff;
+    background: #ffffff;
     border: 2px solid var(--pink-200);
-    box-shadow: 0 4px 12px rgba(244, 80, 110, 0.18);
+    box-shadow: 0 6px 18px rgba(244, 80, 110, 0.20);
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: transform 0.3s ease;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .lab-showcase-card:hover .card-floating-badge,
 .lab-showcase-card.active .card-floating-badge {
     border-color: var(--pink-500);
     background: var(--pink-100);
-    transform: translateX(-50%) scale(1.08);
+    transform: translateX(-50%) scale(1.12);
+    box-shadow: 0 8px 22px rgba(244, 80, 110, 0.30);
 }
 
 .card-floating-badge svg {
-    width: 20px;
-    height: 20px;
+    width: 26px;
+    height: 26px;
     fill: var(--pink-600);
+    transition: transform 0.3s ease;
+}
+
+.card-body-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 0.85rem;
 }
 
 .card-lab-num {
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 1px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
     text-transform: uppercase;
     color: var(--pink-500);
-    margin-bottom: 2px;
+    margin-bottom: 4px;
 }
 
 .card-lab-name {
-    font-size: 0.85rem;
+    font-size: 1.08rem;
     font-weight: 700;
-    color: var(--text-dark);
-    margin-bottom: 4px;
-    line-height: 1.25;
+    color: #1a1a1a;
+    margin-bottom: 6px;
+    line-height: 1.3;
+}
+
+.card-lab-desc {
+    font-size: 0.75rem;
+    color: #777;
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: auto;
 }
 
 .card-lab-meta {
-    font-size: 0.7rem;
-    color: var(--text-muted);
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--pink-700);
     border-top: 1px solid var(--pink-200);
-    padding-top: 6px;
-    margin-top: 6px;
+    padding-top: 8px;
     display: flex;
     justify-content: space-between;
+    width: 100%;
+}
+
+.meta-tag {
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.meta-outputs {
+    color: var(--pink-600);
+    font-weight: 700;
 }
 
 /* ── Main Page Container ── */

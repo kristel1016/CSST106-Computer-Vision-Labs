@@ -6,7 +6,7 @@
     <title>CSST 106 — Computer Vision Laboratory Portfolio</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-<body>
+<body class="{% if active_lab == 'home' %}is-overview-page{% else %}is-lab-page{% endif %}">
 
 <!-- ── Top Navbar (Reference Style: Minimalist Pill Brand + Sleek Tabs) ── -->
 <nav class="navbar-glass">
@@ -60,30 +60,33 @@
 </nav>
 
 <!-- ── Editorial Hero Section (Reference Style: "Simple and Tasty Recipes") ── -->
-<header class="editorial-hero animate-in">
-    <span class="hero-kicker">{% block hero_kicker %}CSST 106 &bull; LABORATORY PORTFOLIO{% endblock %}</span>
-    <h1 class="hero-title-editorial">{% block hero_title %}Computer Vision &amp; Perception{% endblock %}</h1>
-    <p class="hero-subtitle-editorial">{% block hero_subtitle %}Interactive laboratory portfolio demonstrating core digital image representation, filtering, feature extraction, and deep learning architectures.{% endblock %}</p>
-</header>
+<div class="presentation-header-wrap">
+    <header class="editorial-hero animate-in">
+        <span class="hero-kicker">{% block hero_kicker %}CSST 106 &bull; LABORATORY PORTFOLIO{% endblock %}</span>
+        <h1 class="hero-title-editorial">{% block hero_title %}Computer Vision &amp; Perception{% endblock %}</h1>
+        <p class="hero-subtitle-editorial">{% block hero_subtitle %}Interactive laboratory portfolio demonstrating core digital image representation, filtering, feature extraction, and deep learning architectures.{% endblock %}</p>
+    </header>
 
-<!-- ── Lab Cards Showcase Row (Reference Style: Carousel Cards with Floating Circular Badges) ── -->
-<div class="lab-showcase-container animate-in">
-    <div class="lab-showcase-row">
-        {% for lab in labs %}
-        <a href="{{ url_for(lab.id) }}" class="lab-showcase-card {% if active_lab == lab.id %}active{% endif %}">
-            <div class="card-floating-badge">
-                <svg viewBox="0 0 24 24"><path d="{{ lab.svg }}"/></svg>
-            </div>
-            <div>
-                <div class="card-lab-num">LAB {{ lab.num }}</div>
-                <div class="card-lab-name">{{ lab.title }}</div>
-            </div>
-            <div class="card-lab-meta">
-                <span>{{ lab.tag }}</span>
-                <span>{{ lab.outputs }}</span>
-            </div>
-        </a>
-        {% endfor %}
+    <!-- ── Lab Cards Showcase Row (Reference Style: Carousel Cards with Floating Circular Badges) ── -->
+    <div class="lab-showcase-container animate-in">
+        <div class="lab-showcase-row">
+            {% for lab in labs %}
+            <a href="{{ url_for(lab.id) }}" class="lab-showcase-card {% if active_lab == lab.id %}active{% endif %}">
+                <div class="card-floating-badge">
+                    <svg viewBox="0 0 24 24"><path d="{{ lab.svg }}"/></svg>
+                </div>
+                <div class="card-body-content">
+                    <div class="card-lab-num">LAB {{ lab.num }}</div>
+                    <div class="card-lab-name">{{ lab.title }}</div>
+                    <div class="card-lab-desc">{{ lab.subtitle }}</div>
+                </div>
+                <div class="card-lab-meta">
+                    <span class="meta-tag">{{ lab.tag }}</span>
+                    <span class="meta-outputs">{{ lab.outputs }}</span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
     </div>
 </div>
 
