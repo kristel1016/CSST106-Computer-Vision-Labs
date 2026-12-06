@@ -1,0 +1,37 @@
+CSST106 — ROOT GITHUB PAGES PATCH
+================================
+This is an ADD-ON to kristel1016/CSST106-Computer-Vision-Labs, not a standalone replacement repository. Keep app.py, labs/, templates/, static/ and README.md intact.
+
+INSTALL
+1. Extract this ZIP. Open the extracted folder.
+2. In GitHub, open your CSST106-Computer-Vision-Labs repository, main branch.
+3. Click Add file > Upload files. Upload the extracted files directly to the repository root (not the ZIP or the enclosing folder). Commit changes to main.
+   If the .nojekyll file is hidden or omitted, create it manually: Add file > Create new file > type .nojekyll as filename > Commit changes. It can be empty.
+4. Settings > Pages > Build and deployment: Source = Deploy from a branch; Branch = main; Folder = / (root); Save.
+5. Check Actions for the Pages deployment, then open:
+   https://kristel1016.github.io/CSST106-Computer-Vision-Labs/
+6. Test every lab with a PNG or JPG image. First use downloads browser libraries and may be slow. Use a current Chrome or Edge browser.
+
+FILES
+index.html          Static home with original layout/classes and lab navigation
+pages-app.js        Template adapter, file previews, form inputs, and local worker orchestration
+pages-worker.js     Runs original Python lab modules in Pyodide, renders original Jinja result blocks
+pages-yolo.js       YOLO11n/YOLOv8n ONNX browser inference and class-aware non-max suppression
+.nojekyll           Disables Jekyll processing for all root files
+GITHUB_PAGES_SETUP.txt    This guide
+
+DESIGN / LIMITATIONS
+- Root homepage and all lab controls reuse the repository's existing CSS and HTML templates. The original Flask application is unchanged. Static navigation uses ?lab=lab1 ... ?lab=lab7.
+- Labs 1–5 and 7 run existing Python source via Pyodide 0.28.2 with OpenCV, Jinja2, NumPy, and when needed Matplotlib and scikit-learn. SURF/SIFT may be unavailable and the original fallback to ORB applies. PCA uses the original synthetic face ensemble, not a real-world face dataset. Its 90% variance status is corrected in browser output when necessary.
+- Lab 6 uses ONNX Runtime Web 1.22.0 and COCO-trained YOLO11n or YOLOv8n, not the original PyTorch runtime. Images remain local; the browser downloads model weights and runtime files over HTTPS. No Render or other application server is required.
+- Optional: If the model download fails due to network or browser CORS, download the models yourself and add them under models/ at the root (these specific exports expect 480 x 640 inputs):
+  https://huggingface.co/unileon-robotics/YOLO11-ONNX/resolve/main/yolo11n.onnx
+  https://huggingface.co/unileon-robotics/YOLO8-ONNX/resolve/main/yolov8n.onnx
+  Keep the original filenames. Respect the model license (AGPL-3.0 / Ultralytics terms) and retain attribution/license when redistributing. Model files are not bundled in this ZIP.
+- External dependencies: https://pyodide.org/en/0.28.2/ ; https://onnxruntime.ai/docs/tutorials/web/ ; model cards: https://huggingface.co/unileon-robotics/YOLO11-ONNX and https://huggingface.co/unileon-robotics/YOLO8-ONNX .
+- Browser input limits: 16 MB and 4 megapixels, 4000 pixels per side. Memory-intensive processing can still fail on older or low-memory devices. Images never leave the browser for processing. No Flask backend is running on GitHub Pages.
+- This patch has not been deployed or end-to-end browser-tested from this environment. Check all seven lab outputs against the original Flask results, including the exact OpenCV features and browser model loading. The browser build may have small visual or numeric differences. Do not report it as validated until tested.
+
+LOCAL PREVIEW (optional)
+In the existing repository root, run python -m http.server 8000
+Then visit http://localhost:8000/ (not the file:// URL). This only serves static files and does not execute Flask or process images on the server.
