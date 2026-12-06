@@ -1,12 +1,4 @@
----
-title: CSST106 Computer Vision Labs
-emoji: 👁️
-colorFrom: pink
-colorTo: indigo
-sdk: docker
-app_port: 7860
-pinned: false
----
+
 
 # CSST 106 — Perception & Computer Vision  
 ## Laboratory Portfolio Web Application
