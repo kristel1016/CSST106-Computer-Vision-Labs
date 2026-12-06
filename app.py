@@ -11,10 +11,19 @@ from labs.lab6_yolo_ops import process_lab6
 from labs.lab7_segmentation_ops import process_lab7
 
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024  # 16 MB upload limit
 UPLOAD_FOLDER = os.path.join("static", "uploads")
 OUTPUT_FOLDER = os.path.join("static", "outputs")
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 os.makedirs(OUTPUT_FOLDER, exist_ok=True)
+
+
+def save_uploaded_file(file, fallback_name="upload.png"):
+    """Save an uploaded Flask FileStorage safely and return its path."""
+    filename = secure_filename(file.filename) or fallback_name
+    filepath = os.path.join(UPLOAD_FOLDER, filename)
+    file.save(filepath)
+    return filepath
 
 # ── Dynamic Lab Registry ───────────────────────────────────────
 LABS = [
@@ -116,9 +125,7 @@ def lab1():
         if not file or file.filename == "":
             error = "Please upload a valid image file."
         else:
-            filename = secure_filename(file.filename)
-            filepath = os.path.join(UPLOAD_FOLDER, filename)
-            file.save(filepath)
+            filepath = save_uploaded_file(file)
             try:
                 results = process_lab1(filepath, OUTPUT_FOLDER, coord_x, coord_y, scale_percent)
             except Exception as e:
@@ -142,9 +149,7 @@ def lab2():
         if not file or file.filename == "":
             error = "Please upload an image file."
         else:
-            filename = secure_filename(file.filename)
-            filepath = os.path.join(UPLOAD_FOLDER, filename)
-            file.save(filepath)
+            filepath = save_uploaded_file(file)
             try:
                 results = process_lab2(filepath, OUTPUT_FOLDER, blur_ksize, canny_thresh1, canny_thresh2)
             except Exception as e:
@@ -167,9 +172,7 @@ def lab3():
         if not file or file.filename == "":
             error = "Please upload an image file."
         else:
-            filename = secure_filename(file.filename)
-            filepath = os.path.join(UPLOAD_FOLDER, filename)
-            file.save(filepath)
+            filepath = save_uploaded_file(file)
             try:
                 results = process_lab3(filepath, OUTPUT_FOLDER, clip_limit, tile_grid)
             except Exception as e:
@@ -193,15 +196,11 @@ def lab4():
         if not file1 or file1.filename == "":
             error = "Please upload at least a primary image."
         else:
-            filename1 = secure_filename(file1.filename)
-            filepath1 = os.path.join(UPLOAD_FOLDER, filename1)
-            file1.save(filepath1)
+            filepath1 = save_uploaded_file(file1)
 
             filepath2 = None
             if file2 and file2.filename != "":
-                filename2 = secure_filename(file2.filename)
-                filepath2 = os.path.join(UPLOAD_FOLDER, filename2)
-                file2.save(filepath2)
+                filepath2 = save_uploaded_file(file2, fallback_name="upload2.png")
 
             try:
                 results = process_lab4(filepath1, OUTPUT_FOLDER, filepath2, detector_name, n_features)
@@ -224,9 +223,7 @@ def lab5():
         if not file or file.filename == "":
             error = "Please upload an image file."
         else:
-            filename = secure_filename(file.filename)
-            filepath = os.path.join(UPLOAD_FOLDER, filename)
-            file.save(filepath)
+            filepath = save_uploaded_file(file)
             try:
                 results = process_lab5(filepath, OUTPUT_FOLDER, n_components)
             except Exception as e:
@@ -249,9 +246,7 @@ def lab6():
         if not file or file.filename == "":
             error = "Please upload an image file."
         else:
-            filename = secure_filename(file.filename)
-            filepath = os.path.join(UPLOAD_FOLDER, filename)
-            file.save(filepath)
+            filepath = save_uploaded_file(file)
             try:
                 results = process_lab6(filepath, OUTPUT_FOLDER, conf_threshold, model_choice)
             except Exception as e:
@@ -274,9 +269,7 @@ def lab7():
         if not file or file.filename == "":
             error = "Please upload an image file."
         else:
-            filename = secure_filename(file.filename)
-            filepath = os.path.join(UPLOAD_FOLDER, filename)
-            file.save(filepath)
+            filepath = save_uploaded_file(file)
             try:
                 results = process_lab7(filepath, OUTPUT_FOLDER, k_clusters, adaptive_block)
             except Exception as e:
@@ -285,5 +278,12 @@ def lab7():
     return render_template("lab7.html", active_lab="lab7", results=results, error=error)
 
 
+@app.route("/health")
+def health():
+    return {"status": "ok"}, 200
+
+
 if __name__ == "__main__":
-    app.run(debug=True)
+    port = int(os.environ.get("PORT", 5000))
+    debug = os.environ.get("FLASK_DEBUG", "0") == "1"
+    app.run(host="0.0.0.0", port=port, debug=debug)
